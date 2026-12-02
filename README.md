@@ -1,3 +1,5 @@
+[![BuyMeACoffee](https://img.shields.io/badge/BuyMeA-Coffee-tan.svg)](https://buymeacoffee.com/thenumbernine)<br>
+
 I am forking the old luaffifb project to get it working with my [lua-ffi-wasm](https://github.com/thenumbernine/lua-ffi-wasm) project, to run my [luajit opengl sdl framework in browser](https://github.com/thenumbernine/glapp-js).
 
 # Fixes I've made
