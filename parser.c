@@ -1791,6 +1791,11 @@ static CType* parse_argument2(
 			ft_usr = lua_gettop(L);
 
 		} else if (tok.type == TOK_OPEN_SQUARE) {
+			// if we were already an array then move its size into its base_size
+			if (ct->is_array) {
+				ct->base_size = ctype_size(L, ct);
+			}
+
 			// array
 			if (ct->pointers == POINTER_MAX) {
 				luaL_error(L, "maximum number of pointer derefs reached - use a struct to break up the pointers");
