@@ -132,8 +132,11 @@ CType* push_ctype(
 }
 
 size_t ctype_size(lua_State* L, const CType* ct) {
-	if (ct->pointers - ct->is_array) {
-		return ct->base_size * (ct->is_array ? ct->array_size : 1);
+	if (ct->is_array) {
+		return ct->base_size * ct->array_size;
+
+	} else if (ct->pointers - ct->is_array) {
+		return sizeof(void*) * (ct->is_array ? ct->array_size : 1);
 
 	} else if (!ct->is_defined || ct->type == VOID_TYPE) {
 		return luaL_error(L, "can't calculate size of an undefined type");

@@ -1803,7 +1803,8 @@ static CType* parse_argument2(
 			ct->is_array = 1;
 
 			// if this is here then is_array is always a pointer, so why are there tests of whether arrays are pointers or not?
-			//ct->pointers++;
+			// (those tests are screwing up the struct member offsets of array types, go figure.
+			ct->pointers++;
 
 			ct->const_mask <<= 1;
 			require_token(L, P, &tok);
