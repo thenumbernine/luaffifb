@@ -21,6 +21,7 @@ I am forking the old luaffifb project to get it working with my [lua-ffi-wasm](h
 - `ffi.string` now works on lua strings.
 - signed bitfields.
 - `ffi.sizeof` for arrays.
+- proper struct offsets of members with array types.
 
 # Changes I've made
 

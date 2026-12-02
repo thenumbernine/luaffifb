@@ -501,7 +501,7 @@ static void calculate_member_position(lua_State* L, Parser* P, CType* ct, CType*
 			ct->variable_increment = mt->variable_increment;
 
 		} else if (mt->is_array) {
-			ct->base_size += mt->array_size * (mt->pointers > 1 ? sizeof(void*) : mt->base_size);
+			ct->base_size += mt->array_size * mt->base_size;
 
 		} else {
 			ct->base_size += mt->pointers ? sizeof(void*) : mt->base_size;
