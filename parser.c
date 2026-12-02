@@ -1801,7 +1801,10 @@ static CType* parse_argument2(
 				luaL_error(L, "maximum number of pointer derefs reached - use a struct to break up the pointers");
 			}
 			ct->is_array = 1;
-			ct->pointers++;
+
+			// if this is here then is_array is always a pointer, so why are there tests of whether arrays are pointers or not?
+			//ct->pointers++;
+
 			ct->const_mask <<= 1;
 			require_token(L, P, &tok);
 
