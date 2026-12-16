@@ -106,14 +106,24 @@ static inline ffi_type * getFFITypeForCType(
 		return ctype->is_unsigned ? &ffi_type_uint16 : &ffi_type_sint16;
 	case INT32_TYPE:
 		return ctype->is_unsigned ? &ffi_type_uint32 : &ffi_type_sint32;
-	case FLOAT_TYPE:
-		return &ffi_type_float;
-	case DOUBLE_TYPE:
-		return &ffi_type_double;
 	case ENUM_TYPE:
 		return ctype->is_unsigned ? &ffi_type_uint32 : &ffi_type_sint32;
 	case INT64_TYPE:
 		return ctype->is_unsigned ? &ffi_type_uint64 : &ffi_type_sint64;
+	case INTPTR_TYPE:
+#if UINTPTR_MAX == 0xffffffffffffffffULL
+		return ctype->is_unsigned ? &ffi_type_uint64 : &ffi_type_sint64;
+#elif UINTPTR_MAX == 0xffffffffU
+		return ctype->is_unsigned ? &ffi_type_uint32 : &ffi_type_sint32;
+#elif UINTPTR_MAX == 0xffffU
+		return ctype->is_unsigned ? &ffi_type_uint16 : &ffi_type_sint16;
+#else
+	_Static_assert(UINTPTR_MAX == 0, "Unsupported uintptr_t size");
+#endif
+	case FLOAT_TYPE:
+		return &ffi_type_float;
+	case DOUBLE_TYPE:
+		return &ffi_type_double;
 	case COMPLEX_FLOAT_TYPE:
 		return &ffi_type_complex_float;
 	case COMPLEX_DOUBLE_TYPE:
