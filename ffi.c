@@ -1232,13 +1232,13 @@ static void get_variable_array_size(lua_State* L, int idx, CType* ct)
 
 	if (ct->is_variable_array) {
 		assert(ct->is_array);
-		ct->array_size = (size_t) luaL_checknumber(L, idx);
+		ct->array_size = cast_uint64(L, idx, 0);
 		ct->is_variable_array = 0;
 		lua_remove(L, idx);
 
 	} else if (ct->is_variable_struct && !ct->variable_size_known) {
 		assert(ct->type == STRUCT_TYPE && !ct->is_array);
-		ct->variable_increment *= (size_t) luaL_checknumber(L, idx);
+		ct->variable_increment *= cast_uint64(L, idx, 0);
 		ct->variable_size_known = 1;
 		lua_remove(L, idx);
 	}
