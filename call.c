@@ -476,9 +476,12 @@ DEBUGPRINT("compile_function() BEGIN func=%p\n", func);
 	lua_pushvalue(L, funcCTypeUserValueLoc);					// stack: ..., cdata, ctypeUserVal = stack[funcCTypeUserValueLoc]
 
 	// make one giant allocation so I don't have to worry about my own __gc to free up stuff, because there seems to be exit race conditions where LuaToCCallInfo's get freed and then their function called,which has a bad LuaToCCallInfo ...
+	// valueData holds 64-bit members and libffi may read them with 8-byte loads (wasm's HEAPU64[addr >> 3]),
+	// so it starts on CallValue's alignment, not wherever argTypes happens to end.
+	size_t valueDataOffset = sizeof(LuaToCCallInfo) + sizeof(ffi_type*) * nargs;
+	valueDataOffset = (valueDataOffset + _Alignof(CallValue) - 1) & ~(size_t)(_Alignof(CallValue) - 1);
 	size_t callInfoBufSize =
-		sizeof(LuaToCCallInfo)
-		+ sizeof(ffi_type*) * nargs	//  argType
+		valueDataOffset
 		+ sizeof(CallValue) * nargs	// valueData
 		+ sizeof(void*) * nargs;	// valuePtrs
 	LuaToCCallInfo * callInfo = (LuaToCCallInfo*)lua_newuserdata(L, callInfoBufSize);	// stack: ..., cdata, ctypeUserVal, callInfo = userdata of LuaToCCallInfo
@@ -489,7 +492,7 @@ DEBUGPRINT("...callInfo %p\n", callInfo);
 		callInfo->func = func;
 		callInfo->nargs = nargs;
 		callInfo->argTypes = (ffi_type**)p;
-		p += nargs * sizeof(ffi_type*);
+		p = (uint8_t *)callInfo + valueDataOffset;
 		callInfo->valueData = (CallValue*)p;
 		p += nargs * sizeof(CallValue);
 		callInfo->valuePtrs = (void**)p;
@@ -709,7 +712,8 @@ DEBUGPRINT("ffi_closure_alloc *pf=%p\n", *pf);
 	userData->L = L;
 	userData->ctype = ct;
 	userData->nargs = nargs;
-	userData->argTypes = (ffi_type**)(userData + sizeof(CToLuaCallInfo));
+	// The types follow the struct.
+	userData->argTypes = (ffi_type**)(userData + 1);
 	userData->closure = closure;
 
 	for (int i = 1; i <= nargs; ++i) {
