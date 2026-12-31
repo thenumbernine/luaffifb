@@ -754,6 +754,10 @@ DEBUGPRINT("retType %p\n", userData->retType);
 	lua_rawseti(L, -2, 2);				// stack: ..., CData of funcptr to libffi closure, closure C-func userData, t;   t[2] = funcCTypeUserValue
 	assert(lua_type(L, -1) == LUA_TTABLE);
 
+	// The registry key is a light userdata, which doesn't keep the block alive.
+	lua_pushvalue(L, -2);				// stack: ..., CData of funcptr to libffi closure, closure C-func userData, t, closure C-func userData
+	lua_rawseti(L, -2, 3);				// stack: ..., CData of funcptr to libffi closure, closure C-func userData, t;   t[3] = closure C-func userData
+
 	lua_pushlightuserdata(L, userData);		// stack: ..., CData of funcptr to libffi closure, closure C-func userData, t, lightuserdata of closure C-func userData
 	lua_insert(L, -2);						// stack: ..., CData of funcptr to libffi closure, closure C-func userData, lightuserdata of closure C-func userData, t
 	assert(lua_type(L, -2) == LUA_TLIGHTUSERDATA);
